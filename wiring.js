@@ -2016,7 +2016,7 @@
             if (p.kind === 'မောင်း') rows += '<div class="' + (ev.won ? 'vrow vwin' : 'vrow') + '" style="font-weight:bold"><span>' + p.picks.length + 'မောင်း</span><span>' + fmt(p.amt) + '</span></div>';
           }
           rows += '<div class="vtot"><span>Total</span><span>' + fmt(p.amt) + ' ကျပ်' + voucherMark(ev) + '</span></div>';
-          if (ev.decided) rows += '<div class="vrow"><span>အနိုင်ရငွေ</span><b style="color:#166534">' + fmt(Math.max(0, meta.profit || 0)) + ' ကျပ်</b></div>';
+          if (ev.decided) rows += '<div class="vrow"><span>အနိုင်ရငွေ</span><b style="color:' + ((meta.profit || 0) < 0 ? '#b91c1c' : '#166534') + '">' + fmt(meta.profit || 0) + ' ကျပ်</b></div>';
           return '<div class="vouch">' + rows + '</div>';
         }).join('');
       } else {
@@ -2143,7 +2143,7 @@
       out += '<div class="ball-time"><span>' + esc(fmtDateTimeYangon(b.created)) + '</span><span>⌃</span></div>'
         + '<table class="ball-tbl"><tr><th>Game<br>' + kind + '</th><th>Result</th><th>Selected</th><th></th></tr>'
         + rows + '</table>'
-        + '<div class="ball-tot"><span>Total: ' + fmt(b.stake || 0) + ' <span class="mk">' + mark + '</span></span><span>အနိုင်ရငွေ ' + fmt(Math.max(0, profit)) + ' ကျပ်</span></div>';
+        + '<div class="ball-tot"><span>Total: ' + fmt(b.stake || 0) + ' <span class="mk">' + mark + '</span></span><span>အနိုင်ရငွေ ' + fmt(profit) + ' ကျပ်</span></div>';
     });
     el.innerHTML = out;
   };
