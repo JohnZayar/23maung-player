@@ -1990,6 +1990,12 @@
           var bet = null;
           (M23.betsFb || []).forEach(function (b) { if (String(b.voucher_no) === String(meta.voucher_no || (i + 1))) bet = b; });
           var ev = bet ? evalVoucherFb(bet) : { decided: false, won: false, winIdx: [] };
+          // Pho Nov 29: a settled bet shows its stored profit/mark even when
+          // the phone's local fixture data is stale (a finished fixture not
+          // yet in M23.finished makes evalVoucherFb say undecided). The
+          // stored record is authoritative.
+          var settled = ev.decided || (meta.status && meta.status !== 'open');
+          var won = ev.decided ? ev.won : (meta.status === 'won');
           var legs = (bet && bet.legs) || [];
           var slipOf = function (j) {
             var lg = legs[j];
@@ -2013,10 +2019,10 @@
               var right = slip.score + (slip.tick ? ' ' + slip.tick : '');
               return slipSub(slip) + '<div class="' + cls + '"><span>' + pk + '</span><span>' + right + '</span></div>';
             }).join('');
-            if (p.kind === 'မောင်း') rows += '<div class="' + (ev.won ? 'vrow vwin' : 'vrow') + '" style="font-weight:bold"><span>' + p.picks.length + 'မောင်း</span><span>' + fmt(p.amt) + '</span></div>';
+            if (p.kind === 'မောင်း') rows += '<div class="' + (won ? 'vrow vwin' : 'vrow') + '" style="font-weight:bold"><span>' + p.picks.length + 'မောင်း</span><span>' + fmt(p.amt) + '</span></div>';
           }
-          rows += '<div class="vtot"><span>Total</span><span>' + fmt(p.amt) + ' ကျပ်' + voucherMark(ev) + '</span></div>';
-          if (ev.decided) rows += '<div class="vrow"><span>အနိုင်ရငွေ</span><b style="color:' + ((meta.profit || 0) < 0 ? '#b91c1c' : '#166534') + '">' + fmt(meta.profit || 0) + ' ကျပ်</b></div>';
+          rows += '<div class="vtot"><span>Total</span><span>' + fmt(p.amt) + ' ကျပ်' + (settled ? (won ? ' ✅' : ' ❌') : '') + '</span></div>';
+          if (settled) rows += '<div class="vrow"><span>အနိုင်ရငွေ</span><b style="color:' + ((meta.profit || 0) < 0 ? '#b91c1c' : '#166534') + '">' + fmt(meta.profit || 0) + ' ကျပ်</b></div>';
           return '<div class="vouch">' + rows + '</div>';
         }).join('');
       } else {
