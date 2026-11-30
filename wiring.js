@@ -1163,12 +1163,12 @@
     if (/europa league/.test(s) && !/conference/.test(s)) return 2;
     if (/europa conference league/.test(s)) return 3;
     if (/ premier league /.test(s) && (/ england /.test(s) || / english /.test(s) || s.trim() === 'premier league') && !/southern premier/.test(s) && !/northern premier/.test(s) && !/national league/.test(s)) return 4;
-    if (/serie a/.test(s) && !/brazil/.test(s)) return 5;
+    if (/serie a/.test(s) && !/brazil/.test(s) && !/ecuador/.test(s)) return 5; // v2.79 (Pho Nov 30 — Ecuador LigaPro Serie A is rank 9, NOT rank 5 with Italy Serie A)
     if (/la liga/.test(s) && !/liga 2/.test(s)) return 6;
     if (/bundesliga/.test(s) && !/bundesliga 2/.test(s) && !/2 bundesliga/.test(s)) return 7;
     if (/ligue 1/.test(s)) return 8;
     if (/ cup | pokal | copa | coppa | coupe | trophy | championships /.test(s)) return 10;
-    if (/ championship | serie b | liga 2 | segunda | bundesliga 2 | 2 bundesliga | ligue 2 | ligue 3 | eerste divisie | 1 lig | national league | southern premier | northern premier | beloften | division 2 | league two | second division | super league 2 /.test(s)) return 11;
+    if (/ championship | serie b | liga 2 | segunda | bundesliga 2 | 2 bundesliga | ligue 2 | ligue 3 | eerste divisie | 1 lig | i liga | national league | southern premier | northern premier | beloften | division 2 | league two | second division | super league 2 /.test(s)) return 11; // v2.79 (Pho Nov 30 — Poland I Liga is 2nd tier, rank 11)
     return 9;
   }
   M23.bigLeagueRank = bigLeagueRank;
