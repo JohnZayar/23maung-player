@@ -125,6 +125,20 @@
     } catch (e) { return { date: '', time: '' }; }
   }
   M23.dateTimeFromKickoff = dateTimeFromKickoff;
+  function fbDay(kickoffUtc) {
+    // Football day = Yangon calendar date of (kickoff - 10h). A match after
+    // midnight files under the previous day — the same rule as the betting
+    // list (window day D 12:00 -> D+1 10:00 Yangon). Returns 'YYYY-MM-DD'.
+    // v2.82 (Pho Dec 1 — results must be one day only, like the competitors).
+    try {
+      var s = normalizeKickoff(kickoffUtc);
+      var ms = (s != null ? s * 1000 : Date.parse(String(kickoffUtc).replace(' ', 'T'))) - 10 * 3600 * 1000;
+      var parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Yangon', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(ms));
+      var g = {};
+      parts.forEach(function (p) { g[p.type] = p.value; });
+      return g.year + '-' + g.month + '-' + g.day;
+    } catch (e) { return String(kickoffUtc || '').slice(0, 10); }
+  }
   function reverse2d(n) { return n[1] + n[0]; }
 
   // Myanmar odds mirror — goal-total under only (mockup's mirrorOdds, verbatim).
@@ -2070,6 +2084,20 @@
     // the filter would blank the whole list, show all finished fixtures.
     var shown = (M23.finished || []).filter(function (m) { return m.hasOdds; });
     if (!Object.keys(M23.oddsByFixture || {}).length || !shown.length) shown = M23.finished || [];
+    // v2.82 (Pho Dec 1 — "နေ့အလိုက်စီလိုက်", competitors show one night
+    // only): the list must show ONLY the latest football day's opened
+    // matches. The 200-cap spans a whole week, so the old list mixed last
+    // night with old Saturday/Sunday matches. M23.finished is sorted by
+    // kickoff desc, so shown[0] is the newest — its football day is the
+    // day to show. Fail-open: if the day filter would blank the list,
+    // keep the pre-day-filter list.
+    var dayShown = shown;
+    if (shown.length) {
+      var latestDay = fbDay(shown[0].kickoff_utc);
+      var onlyDay = shown.filter(function (m) { return fbDay(m.kickoff_utc) === latestDay; });
+      if (onlyDay.length) dayShown = onlyDay;
+    }
+    shown = dayShown;
     var byLeague = {};
     var order = [];
     shown.forEach(function (m) {
@@ -2091,7 +2119,9 @@
     box.innerHTML = html;
     var title = document.getElementById('resultsTitle');
     if (title && shown.length) {
-      var d = fmtDateOnly(shown[0].kickoff_utc);
+      // v2.82: title shows the football day of the displayed list (not the
+      // raw kickoff date — a 03:00 AM kickoff belongs to the previous day).
+      var d = fmtDateOnly(fbDay(shown[0].kickoff_utc));
       title.textContent = 'မနေ့က ပွဲရလဒ် — ' + d;
     }
   };
