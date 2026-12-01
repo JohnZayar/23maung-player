@@ -1250,7 +1250,7 @@
       if (typeof console !== 'undefined') console.warn('[23maung] fixtures load failed (kept sample data):', e && e.message);
     }
     try {
-      var fin = await PB.getList('m23_fixtures', { filter: "status='finished'", sort: '-kickoff_utc', perPage: 50 });
+      var fin = await PB.getList('m23_fixtures', { filter: "status='finished'", sort: '-kickoff_utc', perPage: 200 }); // v2.80 (Pho Dec 1 — was 50: a busy day has 90+ finished fixtures, so older matches fell off the results list and the same old ones kept showing)
       M23.finished = (fin.items || []).map(mapFixture);
       M23.flags.finished = true;
       renderResults();
