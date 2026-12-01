@@ -2060,9 +2060,19 @@
     if (!M23.flags.finished) { if (_orig.renderResults) _orig.renderResults(); return; }
     var box = document.getElementById('resultsList');
     if (!box) return;
+    // v2.81 (Pho Dec 1 — "ဖွင့်တဲ့ပွဲရလဒ်ပဲပြ"): the results list shows ONLY
+    // matches we opened for betting (fixtures with an odds row). A finished
+    // fixture that never had odds was never on the betting list, so its
+    // result is noise — it made the list long and hid the matches players
+    // actually bet on. M23.finished itself is NOT filtered — voucher and
+    // settlement lookups need every finished fixture; only the display
+    // is filtered. Fail-open: if the odds map failed to load (empty) or
+    // the filter would blank the whole list, show all finished fixtures.
+    var shown = (M23.finished || []).filter(function (m) { return m.hasOdds; });
+    if (!Object.keys(M23.oddsByFixture || {}).length || !shown.length) shown = M23.finished || [];
     var byLeague = {};
     var order = [];
-    M23.finished.forEach(function (m) {
+    shown.forEach(function (m) {
       if (!byLeague[m.league]) { byLeague[m.league] = []; order.push(m.league); }
       byLeague[m.league].push(m);
     });
@@ -2080,8 +2090,8 @@
     });
     box.innerHTML = html;
     var title = document.getElementById('resultsTitle');
-    if (title && M23.finished.length) {
-      var d = fmtDateOnly(M23.finished[0].kickoff_utc);
+    if (title && shown.length) {
+      var d = fmtDateOnly(shown[0].kickoff_utc);
       title.textContent = 'မနေ့က ပွဲရလဒ် — ' + d;
     }
   };
